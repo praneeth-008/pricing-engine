@@ -6,14 +6,20 @@ class MonteCarloEngine:
         self.n_steps = n_steps
     def price(self,option,model,S0,r):
         total = 0
+        payoffs = []
         for i  in range(self.n_paths):
             path = model.simulate(S0,option.T,self.n_steps)
+            #            ^polymorphism 
             S_T = path[-1]
             payoff = option.payoff(S_T)
+            payoffs.append(payoff)
             total += payoff
         option_price = total/self.n_paths
         option_price_today = np.exp(-r*option.T)*option_price
-        return option_price_today
+        mean_payoffs = np.mean(payoffs)
+        std_payoffs = np.std(payoffs)
+        SE = np.exp(-r*option.T)*(std_payoffs/np.sqrt(self.n_paths))
+        return option_price_today, SE
         
 
 
